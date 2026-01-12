@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВНИМАНИЕ!</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background-color: #000;
+            color: white;
+            font-family: 'Arial Black', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* НАЧАЛЬНЫЙ ЭКРАН */
+        #start-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #111; z-index: 50000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        .bg-text {
+            position: absolute; font-size: 1.5rem; color: #333;
+            animation: pulse-text 0.5s infinite; user-select: none;
+        }
+
+        @keyframes pulse-text {
+            0% { opacity: 0.3; } 50% { opacity: 1; color: #ff0055; } 100% { opacity: 0.3; }
+        }
+
+        .arrow { font-size: 4rem; animation: bounce 0.5s infinite; margin: 10px; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        #start-btn {
+            padding: 30px 60px; font-size: 3rem; background: #ff0055;
+            color: white; border: 10px solid white; border-radius: 20px;
+            cursor: pointer; z-index: 50001; position: relative;
+            box-shadow: 0 0 100px #ff0055;
+        }
+
+        /* ЭФФЕКТЫ ПОСЛЕ НАЖАТИЯ */
+        #main-screamer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            object-fit: cover; display: none; z-index: 1000;
+        }
+
+        /* Бешеная смена цветов */
+        .seizure-bg {
+            animation: flash-bg 0.05s infinite;
+        }
+        @keyframes flash-bg {
+            0% { background: red; } 25% { background: blue; }
+            50% { background: yellow; } 75% { background: green; }
+            100% { background: white; }
+        }
+
+        .shake { animation: heavy-shake 0.1s infinite; }
+        @keyframes heavy-shake {
+            0% { transform: translate(10px, 10px); }
+            50% { transform: translate(-20px, -10px); }
+            100% { transform: translate(10px, -20px); }
+        }
+
+        /* Надписи взлома */
+        #hack-ui {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; align-items: center;
+            justify-content: center; z-index: 10000; pointer-events: none;
+        }
+
+        .hack-text {
+            font-size: 5rem; color: yellow; text-align: center;
+            text-shadow: 5px 5px 0 #000; margin: 10px;
+            background: rgba(0,0,0,0.7); width: 100%;
+        }
+
+    </style>
+</head>
+<body id="main-body">
+
+    <div id="start-overlay">
+        <div class="bg-text" style="top:10%; left:5%">НАЖМИ</div>
+        <div class="bg-text" style="top:15%; right:10%">ЖМИ СКОРЕЕ</div>
+        <div class="bg-text" style="bottom:20%; left:15%">НАЖМИ</div>
+        <div class="bg-text" style="bottom:10%; right:5%">ЖМИ</div>
+        <div class="bg-text" style="top:50%; left:2%">ТУТ ТВОЙ ПОДАРОК</div>
+        
+        <div class="arrow">⬇️⬇️⬇️</div>
+        <button id="start-btn">НАЖМИ СЮДА</button>
+        <div class="arrow">⬆️⬆️⬆️</div>
+    </div>
+
+    <video id="main-screamer" src="video.mp4" loop playsinline></video>
+    
+    <div id="hack-ui">
+        <div class="hack-text">ТЕЛЕФОН ВЗЛОМАН!</div>
+        <div class="hack-text" style="color:red; font-size:3rem;">УДАЛЕНИЕ ВСЕХ ФОТО... 100%</div>
+        <div class="hack-text" style="color:lime;">SYSTEM FAILURE АААААА!!!</div>
+        <div class="hack-text">ДОСТУП ЗАБЛОКИРОВАН</div>
+    </div>
+
+    <audio id="audio0" src="main_scream.mp3" loop></audio>
+    <audio id="audio1" src="sound1.mp3"></audio>
+    <audio id="audio2" src="sound2.mp3"></audio>
+    <audio id="audio3" src="sound3.mp3"></audio>
+
+    <script>
+        const body = document.getElementById('main-body');
+        const startBtn = document.getElementById('start-btn');
+        const hackUI = document.getElementById('hack-ui');
+        const video = document.getElementById('main-screamer');
+        
+        const sounds = [
+            document.getElementById('audio0'),
+            document.getElementById('audio1'),
+            document.getElementById('audio2'),
+            document.getElementById('audio3')
+        ];
+
+        // Функция случайного расположения текста "Нажми"
+        function scatterText() {
+            for(let i=0; i<30; i++) {
+                let div = document.createElement('div');
+                div.className = 'bg-text';
+                div.innerText = 'НАЖМИ!!!';
+                div.style.top = Math.random() * 90 + 'vh';
+                div.style.left = Math.random() * 90 + 'vw';
+                div.style.fontSize = Math.random() * 2 + 1 + 'rem';
+                document.getElementById('start-overlay').appendChild(div);
+            }
+        }
+        scatterText();
+
+        startBtn.onclick = () => {
+            // Включаем полноэкранный режим (если браузер позволит)
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            }
+
+            // Убираем начало, включаем хаос
+            document.getElementById('start-overlay').style.display = 'none';
+            body.classList.add('seizure-bg');
+            body.classList.add('shake');
+            hackUI.style.display = 'flex';
+            
+            video.style.display = 'block';
+            video.play();
+
+            // Запуск всех звуков одновременно
+            sounds.forEach(s => {
+                s.volume = 1.0;
+                s.play();
+            });
+        };
+    </script>
+</body>
+</html>
